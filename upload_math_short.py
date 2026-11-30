@@ -20,15 +20,15 @@ from upload_short import http, access_token, arg, API, EXPECTED_CHANNEL  # noqa:
 
 MIN_GAP_HOURS = 16
 CFG = {
-    "gre": {"title": "GRE Quant", "game": "GRE Math Knight", "url": "https://apps.apple.com/app/id1535485326",
+    "gre": {"title": "GRE Quant", "game": "GRE Math Knight", "url": "https://apps.apple.com/app/id1535485326", "play": "co.thkp.vince_math_game.pro", "ct": "gre-quant-short",
             "start": "start_date.txt", "log": "math_shorts.log",
             "tags": ["GRE", "GRE quant", "GRE math", "GRE prep"], "hashtags": "#GRE #GREquant #GREmath #GREprep #Shorts",
             "help": "https://vincekotchian.com/gre/free-gre-resources/"},
-    "sat": {"title": "SAT Math", "game": "SAT Math Swordsman", "url": "https://apps.apple.com/app/id6835253506",
+    "sat": {"title": "SAT Math", "game": "SAT Math Swordsman", "url": "https://apps.apple.com/app/id6835253506", "play": "co.thkp.satmath", "ct": "sat-math-short",
             "start": "sat_start_date.txt", "log": "sat_shorts.log", "auto_live": True,
             "tags": ["SAT", "SAT math", "digital SAT", "SAT prep"], "hashtags": "#SAT #SATmath #DigitalSAT #SATprep #Shorts",
             "help": None},
-    "act": {"title": "ACT Math", "game": "ACT Math Adventurer", "url": "https://apps.apple.com/app/id6835253855",
+    "act": {"title": "ACT Math", "game": "ACT Math Adventurer", "url": "https://apps.apple.com/app/id6835253855", "play": "co.thkp.actmath", "ct": "act-math-short",
             "start": "act_start_date.txt", "log": "act_shorts.log", "auto_live": True,
             "tags": ["ACT", "ACT math", "ACT prep", "ACT test"], "hashtags": "#ACT #ACTmath #ACTprep #Shorts",
             "help": None},
@@ -120,7 +120,10 @@ def main():
             "Then see the answer and the trap answer people pick.\n\n"
             "Got it right? Comment ✅ or ❌.\n\n"
             f"This question is from my game, {C['game']}. It has hundreds more like it, and it shows the "
-            f"mistake behind every wrong answer. Search \"{C['game']}\" in the App Store: {C['url']}\n\n"
+            f"mistake behind every wrong answer.\n"
+            f"iPhone and iPad: {C['url']}?pt=121940396&ct={C['ct']}\n"
+            f"Android: https://play.google.com/store/apps/details?id={C['play']}"
+            f"&referrer=utm_source%3Dyoutube%26utm_medium%3Dshorts%26utm_campaign%3D{C['ct']}\n\n"
             + (f"More free GRE help: {C['help']}\n\n" if C["help"] else "")
             + C["hashtags"])
     print(f"next: {C['title']} #{q['num']} {q['id']} (privacy: {privacy})")
