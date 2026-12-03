@@ -5,7 +5,7 @@ Builds quant_queue.json and two 1080x1350 slides per item in quant/:
   slide 1: the question and five answer choices
   slide 2: the answer, the explanation, the trap answer and why it's wrong, and the course line
 
-Usage: python3 make_quant_carousel.py <payload_all.json> [N]   (renders the first N items, default 6)
+Usage: python3 make_quant_carousel.py <payload.json> [N] [START]   (renders N items numbered from START; earlier items are kept)
 Questions are text-only multiple choice with 5 short choices, rotated by section.
 """
 import json, os, re, sys, html as H
@@ -107,11 +107,15 @@ def slide2(item, path):
     return y
 
 
-def build(payload_path, n):
+def build(payload_path, n, start=1):
+    """Renders n items numbered from `start`. Items already in quant_queue.json with a lower number
+    (already posted) are kept; only rendered items are written, so the full question bank never
+    goes into this public repo."""
     os.makedirs(OUT, exist_ok=True)
-    items = pick(json.load(open(payload_path)))
-    queue = []
-    for k, q in enumerate(items, 1):
+    items = pick(json.load(open(payload_path)))[:n]
+    old = json.load(open(os.path.join(HERE, "quant_queue.json"))) if os.path.exists(os.path.join(HERE, "quant_queue.json")) else []
+    queue = [q for q in old if q["num"] < start]
+    for k, q in enumerate(items, start):
         p = q["prompt"]; ans = [plain(a) for a in p["answers"]]
         ci = "abcde".index(q["correct_response"][0])
         # trap = the wrong answer whose note names the most tempting mistake: first wrong answer with a note
@@ -126,13 +130,13 @@ def build(payload_path, n):
                             "697 GRE-style questions in timed practice tests, each with an explanation. Search Vince Kotchian on Udemy to find it.\n\n"
                             "#GRE #GREquant #GREmath #GREprep")}
         queue.append(item)
-        if k <= n:
+        if True:
             y1 = slide1(item, os.path.join(HERE, item["slides"][0]))
             y2 = slide2(item, os.path.join(HERE, item["slides"][1]))
             assert y1 < Hh - 120 and y2 < Hh - 240, f"item {k} overflows ({y1}, {y2})"
     json.dump(queue, open(os.path.join(HERE, "quant_queue.json"), "w"), indent=1, ensure_ascii=False)
-    print(len(queue), "items in queue;", min(n, len(queue)), "rendered")
+    print(len(queue), "items in queue;", len(items), "rendered")
 
 
 if __name__ == "__main__":
-    build(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 6)
+    build(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 6, int(sys.argv[3]) if len(sys.argv) > 3 else 1)
