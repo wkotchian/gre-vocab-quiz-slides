@@ -1,0 +1,10 @@
+2026-12-03T18:31Z Traceback (most recent call last):
+2026-12-03T18:31Z   File "/home/runner/work/gre-vocab-quiz-slides/gre-vocab-quiz-slides/fix_course_line.py", line 12, in <module>
+2026-12-03T18:31Z     from upload_short import http, access_token, API, EXPECTED_CHANNEL  # noqa: F401
+2026-12-03T18:31Z     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T18:31Z   File "/home/runner/work/gre-vocab-quiz-slides/gre-vocab-quiz-slides/upload_short.py", line 18, in <module>
+2026-12-03T18:31Z     import make_short  # noqa: E402
+2026-12-03T18:31Z     ^^^^^^^^^^^^^^^^^
+2026-12-03T18:31Z   File "/home/runner/work/gre-vocab-quiz-slides/gre-vocab-quiz-slides/make_short.py", line 13, in <module>
+2026-12-03T18:31Z     from PIL import Image, ImageDraw, ImageFont
+2026-12-03T18:31Z ModuleNotFoundError: No module named 'PIL'
