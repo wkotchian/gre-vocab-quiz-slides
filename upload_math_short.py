@@ -23,7 +23,8 @@ CFG = {
     "gre": {"title": "GRE Quant", "game": "GRE Math Knight", "url": "https://apps.apple.com/app/id1535485326", "play": "co.thkp.vince_math_game.pro", "ct": "gre-quant-short",
             "start": "start_date.txt", "log": "math_shorts.log",
             "tags": ["GRE", "GRE quant", "GRE math", "GRE prep"], "hashtags": "#GRE #GREquant #GREmath #GREprep #Shorts",
-            "help": "https://vincekotchian.com/gre/free-gre-resources/"},
+            "help": "https://vincekotchian.com/gre/free-gre-resources/",
+            "course": "For timed practice in the real GRE format, my GRE Quant Practice course on Udemy has 697 questions: https://www.udemy.com/course/gre-quant-practice-tests/?referralCode=5FC4C07525EFE573E1D9"},
     "sat": {"title": "SAT Math", "game": "SAT Math Swordsman", "url": "https://apps.apple.com/app/id6835253506", "play": "co.thkp.satmath", "ct": "sat-math-short",
             "start": "sat_start_date.txt", "log": "sat_shorts.log", "auto_live": True,
             "tags": ["SAT", "SAT math", "digital SAT", "SAT prep"], "hashtags": "#SAT #SATmath #DigitalSAT #SATprep #Shorts",
@@ -124,6 +125,7 @@ def main():
             f"iPhone and iPad: {C['url']}?pt=121940396&ct={C['ct']}\n"
             f"Android: https://play.google.com/store/apps/details?id={C['play']}"
             f"&referrer=utm_source%3Dyoutube%26utm_medium%3Dshorts%26utm_campaign%3D{C['ct']}\n\n"
+            + (f"{C['course']}\n\n" if C.get("course") else "")
             + (f"More free GRE help: {C['help']}\n\n" if C["help"] else "")
             + C["hashtags"])
     print(f"next: {C['title']} #{q['num']} {q['id']} (privacy: {privacy})")
