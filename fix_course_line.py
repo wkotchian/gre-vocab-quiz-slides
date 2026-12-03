@@ -46,9 +46,33 @@ EXTRA = json.loads(sys.argv[2]) if len(sys.argv) > 2 else []
 REPL += [tuple(x) for x in EXTRA]
 
 
+def fix_comments(vid, tok):
+    """Own top-level comments on the video: apply REPL; report anything still saying 697."""
+    me = http("GET", f"{API}/channels?part=id&mine=true", tok)["items"][0]["id"]
+    th = http("GET", f"{API}/commentThreads?part=snippet&videoId={vid}&maxResults=100&textFormat=plainText", tok)
+    for t in th.get("items", []):
+        c = t["snippet"]["topLevelComment"]
+        s = c["snippet"]
+        if s.get("authorChannelId", {}).get("value") != me or "697" not in s["textOriginal"]:
+            continue
+        txt = s["textOriginal"]
+        for old, new in REPL:
+            txt = txt.replace(old, new)
+        if "697" in txt:
+            print(vid, "COMMENT SKIPPED, says:", repr(s["textOriginal"][:600])); continue
+        http("PUT", f"{API}/comments?part=snippet", tok,
+             data=json.dumps({"id": c["id"], "snippet": {"textOriginal": txt}}).encode(),
+             headers={"Content-Type": "application/json"})
+        print(vid, "COMMENT UPDATED", c["id"])
+
+
 def main():
     ids = sys.argv[1].split()
     tok = access_token()
+    if os.environ.get("COMMENTS"):
+        for vid in ids:
+            fix_comments(vid, tok)
+        return
     for vid in ids:
         items = http("GET", f"{API}/videos?part=snippet&id={vid}", tok)["items"]
         if not items:
@@ -56,15 +80,18 @@ def main():
         sn = items[0]["snippet"]
         d = sn.get("description", "")
         nd = d
+        ti = sn["title"]
         for old, new in REPL:
             nd = nd.replace(old, new)
-        if "697" in nd:
-            i = nd.index("697")
+            ti = ti.replace(old, new)
+        if "697" in nd + ti:
+            i = nd.index("697") if "697" in nd else 0
+            print(vid, "TITLE:", repr(ti))
             print(vid, "SKIPPED, still says 697 near:", repr(nd[max(0, i - 300):i + 200]))
             continue
-        if nd == d:
+        if nd == d and ti == sn["title"]:
             print(vid, "UNCHANGED (no old text)"); continue
-        body = {"id": vid, "snippet": {"title": sn["title"], "description": nd, "categoryId": sn["categoryId"],
+        body = {"id": vid, "snippet": {"title": ti, "description": nd, "categoryId": sn["categoryId"],
                                        "tags": sn.get("tags", []), "defaultLanguage": sn.get("defaultLanguage", "en")}}
         if not sn.get("defaultLanguage"):
             body["snippet"].pop("defaultLanguage")

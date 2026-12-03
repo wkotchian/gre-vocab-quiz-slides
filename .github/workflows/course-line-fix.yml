@@ -11,6 +11,9 @@ on:
       extra:
         description: "Optional JSON list of [old, new] replacement pairs"
         default: "[]"
+      comments:
+        description: "Set to 1 to fix own comments instead of descriptions"
+        default: ""
 
 permissions:
   contents: write   # only to append to course_line_fix.log
@@ -28,6 +31,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IDS: ${{ github.event.inputs.ids }}
           EXTRA: ${{ github.event.inputs.extra }}
+          COMMENTS: ${{ github.event.inputs.comments }}
         run: python3 fix_course_line.py "$IDS" "$EXTRA" > out.txt 2>&1 || true; cat out.txt
       - name: Log
         if: always()
