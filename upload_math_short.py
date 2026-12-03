@@ -24,7 +24,7 @@ CFG = {
             "start": "start_date.txt", "log": "math_shorts.log",
             "tags": ["GRE", "GRE quant", "GRE math", "GRE prep"], "hashtags": "#GRE #GREquant #GREmath #GREprep #Shorts",
             "help": "https://vincekotchian.com/gre/free-gre-resources/",
-            "course": "For timed practice in the real GRE format, my GRE Quant Practice course on Udemy has 697 questions: https://www.udemy.com/course/gre-quant-practice-tests/?referralCode=5FC4C07525EFE573E1D9"},
+            "course": "For timed practice in the real GRE format, my GRE Quant Practice Tests courses on Udemy have 24 full-length tests, 27 questions in 47 minutes each. Start with Course 1: https://www.udemy.com/course/gre-quant-practice-tests/?referralCode=5FC4C07525EFE573E1D9"},
     "sat": {"title": "SAT Math", "game": "SAT Math Swordsman", "url": "https://apps.apple.com/app/id6835253506", "play": "co.thkp.satmath", "ct": "sat-math-short",
             "start": "sat_start_date.txt", "log": "sat_shorts.log", "auto_live": True,
             "tags": ["SAT", "SAT math", "digital SAT", "SAT prep"], "hashtags": "#SAT #SATmath #DigitalSAT #SATprep #Shorts",

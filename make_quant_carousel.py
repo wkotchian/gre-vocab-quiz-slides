@@ -101,8 +101,8 @@ def slide2(item, path):
     for ln in wrap(d, item["trap_why"], f, W - 140):
         d.text((70, y), ln, font=f, fill=WHITE); y += 58
     d.rectangle([0, Hh - 230, W, Hh], fill=BLUE)
-    d.text((W // 2, Hh - 150), "697 questions like this in my GRE Quant Practice", font=font("Bold", 42), fill=WHITE, anchor="mm")
-    d.text((W // 2, Hh - 95), "course. Search Vince Kotchian on Udemy.", font=font("Bold", 42), fill=WHITE, anchor="mm")
+    d.text((W // 2, Hh - 150), "24 full GRE Quant tests in my Udemy courses.", font=font("Bold", 42), fill=WHITE, anchor="mm")
+    d.text((W // 2, Hh - 95), "Search Vince Kotchian on Udemy.", font=font("Bold", 42), fill=WHITE, anchor="mm")
     im.save(path, quality=92)
     return y
 
@@ -126,8 +126,8 @@ def build(payload_path, n, start=1):
                 "trap_why": p["feedbacks"][ti].strip(),
                 "slides": [f"quant/q{k}-1.jpg", f"quant/q{k}-2.jpg"],
                 "caption": (f"GRE Quant #{k}: {(q.get('section') or 'quant').lower()}. Try it, then swipe for the answer "
-                            "and the trap answer people pick.\n\nThis one's from my GRE Quant Practice course on Udemy: "
-                            "697 GRE-style questions in timed practice tests, each with an explanation. The link is in my bio.\n\n"
+                            "and the trap answer people pick.\n\nFor more questions like this, my GRE Quant Practice Tests courses on Udemy have 24 full-length tests, "
+                            "27 questions in 47 minutes each, and every answer choice has an explanation. The link is in my bio.\n\n"
                             "#GRE #GREquant #GREmath #GREprep")}
         queue.append(item)
         if True:
