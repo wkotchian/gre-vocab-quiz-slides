@@ -14,6 +14,9 @@ on:
       comments:
         description: "Set to 1 to fix own comments instead of descriptions"
         default: ""
+      unlist:
+        description: "Set to 1 to make the listed videos unlisted"
+        default: ""
 
 permissions:
   contents: write   # only to append to course_line_fix.log
@@ -32,6 +35,7 @@ jobs:
           IDS: ${{ github.event.inputs.ids }}
           EXTRA: ${{ github.event.inputs.extra }}
           COMMENTS: ${{ github.event.inputs.comments }}
+          UNLIST: ${{ github.event.inputs.unlist }}
         run: python3 fix_course_line.py "$IDS" "$EXTRA" > out.txt 2>&1 || true; cat out.txt
       - name: Log
         if: always()

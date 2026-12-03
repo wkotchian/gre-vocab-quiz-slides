@@ -69,6 +69,14 @@ def fix_comments(vid, tok):
 def main():
     ids = sys.argv[1].split()
     tok = access_token()
+    if os.environ.get("UNLIST"):
+        for vid in ids:
+            st = http("GET", f"{API}/videos?part=status&id={vid}", tok)["items"][0]["status"]
+            body = {"id": vid, "status": {k: st[k] for k in ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids") if k in st}}
+            body["status"]["privacyStatus"] = "unlisted"
+            http("PUT", f"{API}/videos?part=status", tok, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+            print(vid, "NOW", http("GET", f"{API}/videos?part=status&id={vid}", tok)["items"][0]["status"]["privacyStatus"])
+        return
     if os.environ.get("COMMENTS"):
         for vid in ids:
             fix_comments(vid, tok)
