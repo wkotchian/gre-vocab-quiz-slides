@@ -1,0 +1,46 @@
+name: GRE Quant course promo Reel (one-off)
+
+# Manual only. Posts the GRE Quant Practice course promo video as one Reel on the
+# Instagram account the other posts use, via the official API. The script refuses
+# to post twice. Video and cover come from vincekotchian.com, not this repo.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # reels.log
+
+concurrency:
+  group: daily-quiz
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Load live token (ig_token.enc if present, else the IG_TOKEN secret)
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 -I ig_token.py export
+
+      - name: Post the promo Reel
+        id: post
+        env:
+          IG_TOKEN: ${{ env.IG_LIVE }}
+        run: |
+          set -o pipefail
+          python3 -I post_promo_reel.py | tee run.txt
+
+      - name: Log the run
+        if: always() && steps.post.outcome == 'success'
+        run: |
+          line="$(date -u +%Y-%m-%dT%H:%MZ) $(grep -E '^(POSTED|SKIP)' run.txt | head -1)"
+          echo "$line" >> reels.log
+          git config user.name "gre-quiz-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add reels.log
+          git commit -q -m "promo reel log: $line" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep 5; done
+          echo "could not push log (harmless)"
