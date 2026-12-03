@@ -19,3 +19,29 @@
 2026-12-03T18:32Z b-1Gosbtgp4 UNCHANGED (no old text)
 2026-12-03T18:32Z FfMs2nFDdbk SKIPPED, still says 697 near: "6 timed GRE Quantitative Reasoning practice tests with 697 math questions. Every answer choice has an explanation, including why the tempting wrong answers are wrong. The questions are medium and hard, in the GRE's style: quantitative comparison, multiple"
 2026-12-03T18:34Z FfMs2nFDdbk MISMATCH AFTER UPDATE
+2026-12-03T18:36Z API error 403 on GET https://www.googleapis.com/youtube/v3/commentThreads: {
+2026-12-03T18:36Z   "error": {
+2026-12-03T18:36Z     "code": 403,
+2026-12-03T18:36Z     "message": "Request had insufficient authentication scopes.",
+2026-12-03T18:36Z     "errors": [
+2026-12-03T18:36Z       {
+2026-12-03T18:36Z         "message": "Insufficient Permission",
+2026-12-03T18:36Z         "domain": "global",
+2026-12-03T18:36Z         "reason": "insufficientPermissions"
+2026-12-03T18:36Z       }
+2026-12-03T18:36Z     ],
+2026-12-03T18:36Z     "status": "PERMISSION_DENIED",
+2026-12-03T18:36Z     "details": [
+2026-12-03T18:36Z       {
+2026-12-03T18:36Z         "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+2026-12-03T18:36Z         "reason": "ACCESS_TOKEN_SCOPE_INSUFFICIENT",
+2026-12-03T18:36Z         "domain": "googleapis.com",
+2026-12-03T18:36Z         "metadata": {
+2026-12-03T18:36Z           "service": "youtube.googleapis.com",
+2026-12-03T18:36Z           "method": "youtube.api.v3.V3DataCommentThreadService.List"
+2026-12-03T18:36Z         }
+2026-12-03T18:36Z       }
+2026-12-03T18:36Z     ]
+2026-12-03T18:36Z   }
+2026-12-03T18:36Z }
+2026-12-03T18:36Z 
