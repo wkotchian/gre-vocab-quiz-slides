@@ -1,0 +1,40 @@
+name: Course line fix (manual)
+
+# One-off helper, 2026-12-03: updates "697 questions" lines in GRE Quant video descriptions
+# to the 4-course series wording. Videos that still mention 697 are skipped and printed.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Space-separated YouTube video ids"
+        default: "82noJ3j7MUc oEVqgcje__o d_tArENEWXA yebxBzGxXQo 50ZBZavg0QQ oARO1szWf30 2U7phHpMe80 dS9Z8RGNi6U b-1Gosbtgp4 FfMs2nFDdbk"
+      extra:
+        description: "Optional JSON list of [old, new] replacement pairs"
+        default: "[]"
+
+permissions:
+  contents: write   # only to append to course_line_fix.log
+
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update descriptions
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IDS: ${{ github.event.inputs.ids }}
+          EXTRA: ${{ github.event.inputs.extra }}
+        run: python3 fix_course_line.py "$IDS" "$EXTRA" > out.txt 2>&1 || true; cat out.txt
+      - name: Log
+        if: always()
+        run: |
+          sed "s/^/$(date -u +%Y-%m-%dT%H:%MZ) /" out.txt >> course_line_fix.log
+          git config user.name "gre-quiz-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add course_line_fix.log
+          git commit -q -m "log: course line fix" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep 5; done
