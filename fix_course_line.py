@@ -6,10 +6,35 @@ For each video id: replace known old sentences with the new ones. Any video that
 so the wording can be decided before a second run. Official YouTube Data API only.
 """
 import json
+import os
 import sys
+import urllib.error
 import urllib.parse
+import urllib.request
 
-from upload_short import http, access_token, API, EXPECTED_CHANNEL  # noqa: F401
+API = "https://www.googleapis.com/youtube/v3"
+
+
+def http(method, url, token=None, data=None, headers=None):
+    h = dict(headers or {})
+    if token:
+        h["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, data=data, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"API error {e.code} on {method} {url.split('?')[0]}: {e.read().decode(errors='replace')[:800]}")
+
+
+def access_token():
+    body = urllib.parse.urlencode({
+        "client_id": os.environ["YT_CLIENT_ID"].strip(),
+        "client_secret": os.environ["YT_CLIENT_SECRET"].strip(),
+        "refresh_token": os.environ["YT_REFRESH_TOKEN"].strip(),
+        "grant_type": "refresh_token"}).encode()
+    return http("POST", "https://oauth2.googleapis.com/token", data=body,
+                headers={"Content-Type": "application/x-www-form-urlencoded"})["access_token"]
 
 COURSE1 = "https://www.udemy.com/course/gre-quant-practice-tests/?referralCode=5FC4C07525EFE573E1D9"
 REPL = [
