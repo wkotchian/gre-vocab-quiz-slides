@@ -127,7 +127,7 @@ def build(payload_path, n, start=1):
                 "slides": [f"quant/q{k}-1.jpg", f"quant/q{k}-2.jpg"],
                 "caption": (f"GRE Quant #{k}: {(q.get('section') or 'quant').lower()}. Try it, then swipe for the answer "
                             "and the trap answer people pick.\n\nThis one's from my GRE Quant Practice course on Udemy: "
-                            "697 GRE-style questions in timed practice tests, each with an explanation. Search Vince Kotchian on Udemy to find it.\n\n"
+                            "697 GRE-style questions in timed practice tests, each with an explanation. The link is in my bio.\n\n"
                             "#GRE #GREquant #GREmath #GREprep")}
         queue.append(item)
         if True:
