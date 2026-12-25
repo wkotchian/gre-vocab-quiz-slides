@@ -1,0 +1,110 @@
+[
+ {
+  "num": 1455,
+  "word": "eschew",
+  "pos": "verb",
+  "definition": "to avoid",
+  "think": "ah-choo!",
+  "sentence": "Eschew people who say “ah-choo!” unless you want to catch their colds.",
+  "seconds": 8.0
+ },
+ {
+  "num": 1077,
+  "word": "sanguine",
+  "pos": "adjective",
+  "definition": "optimistic",
+  "think": "penguin sang win.",
+  "sentence": "The penguin sang that he would win; he was sanguine.",
+  "seconds": 8.0
+ },
+ {
+  "num": 806,
+  "word": "laudable",
+  "pos": "adjective",
+  "definition": "worthy of praise",
+  "think": "applaudable.",
+  "sentence": "Something that's laudable is applaudable.",
+  "seconds": 7.5
+ },
+ {
+  "num": 1447,
+  "word": "reclusive",
+  "pos": "adjective",
+  "definition": "hiding and avoiding society",
+  "think": "brown recluse.",
+  "sentence": "Luckily for us, the deadly poisonous brown recluse spider is reclusive.",
+  "seconds": 8.0
+ },
+ {
+  "num": 693,
+  "word": "grisly",
+  "pos": "adjective",
+  "definition": "horrific; disgusting",
+  "think": "grizzly death.",
+  "sentence": "If you piss off a grizzly bear, it may give you a grisly death.",
+  "seconds": 8.5
+ },
+ {
+  "num": 656,
+  "word": "truncated",
+  "pos": "adjective",
+  "definition": "shortened",
+  "think": "trunk ate.",
+  "sentence": "The elephant’s trunk ate so many branches that the tree was truncated.",
+  "seconds": 8.0
+ },
+ {
+  "num": 725,
+  "word": "resilient",
+  "pos": "adjective",
+  "definition": "sturdy; flexible",
+  "think": "Brazil nut.",
+  "sentence": "Have you ever tried to crack open a Brazil nut? Their shells are resilient!",
+  "seconds": 8.5
+ },
+ {
+  "num": 746,
+  "word": "tirade",
+  "pos": "noun",
+  "definition": "a long angry speech",
+  "think": "tired of rage.",
+  "sentence": "If someone gives you a tirade, you’ll probably be tired of the rage after a few minutes.",
+  "seconds": 9.0
+ },
+ {
+  "num": 869,
+  "word": "irk",
+  "pos": "verb",
+  "definition": "to annoy",
+  "think": "jerk.",
+  "sentence": "Of course he irks you. He’s a jerk!",
+  "seconds": 7.5
+ },
+ {
+  "num": 1454,
+  "word": "scurrilous",
+  "pos": "adjective",
+  "definition": "obscenely abusive",
+  "think": "scurvy curses.",
+  "sentence": "After the pirate developed scurvy, his curses became even more scurrilous.",
+  "seconds": 8.0
+ },
+ {
+  "num": 1488,
+  "word": "slothful",
+  "pos": "adjective",
+  "definition": "lazy",
+  "think": "sloth.",
+  "sentence": "My pet sloth is too slothful to move even when he’s really hungry.",
+  "seconds": 8.5
+ },
+ {
+  "num": 1150,
+  "word": "dilatory",
+  "pos": "adjective",
+  "definition": "tending to procrastinate",
+  "think": "delay later.",
+  "sentence": "The dilatory gator liked to delay things until later.",
+  "seconds": 7.5
+ }
+]

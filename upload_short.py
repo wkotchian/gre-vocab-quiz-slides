@@ -2,7 +2,8 @@
 """Render and upload the next GRE vocab quiz Short via the official YouTube Data API.
 
 Env: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN   (GitHub secrets)
-Args: [--privacy public|private|unlisted] [--num N] [--dry-run]
+Args: [--privacy public|private|unlisted] [--num N | cN] [--dry-run]
+      --num cN uploads cartoon-first video N (see cartoons.py); from 2026-12-26 those take every other slot
 
 Safety rules built in:
   * official YouTube Data API only — no browser automation
@@ -16,6 +17,7 @@ from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_short  # noqa: E402
+import cartoons  # noqa: E402
 
 EXPECTED_CHANNEL = "Vince Kotchian Test Prep"
 MIN_GAP_HOURS = 16
@@ -52,7 +54,9 @@ def access_token():
 def main():
     dry = "--dry-run" in sys.argv
     privacy = arg("--privacy", "public")
-    forced = int(arg("--num")) if arg("--num") else None
+    want = (arg("--num") or "").strip().lower()
+    toon = cartoons.BY_NUM[int(want[1:])] if want.startswith("c") else None
+    forced = int(want) if want and not toon else None
     tok = access_token()
 
     ch = http("GET", f"{API}/channels?part=snippet,contentDetails&mine=true", tok)["items"]
@@ -65,8 +69,14 @@ def main():
     queue = json.load(open(os.path.join(HERE, "queue.json")))
     nums = {q["num"] for q in queue}
     done, last_time = set(), None
+    toons_done, last_toon = cartoons.logged("shorts.log", "UPLOADED CARTOON"), None
     for it in items:
         t = it["snippet"]["title"]
+        cn = cartoons.num_from(cartoons.YT_TITLE, t)
+        if cn:
+            toons_done.add(cn)
+            ts = datetime.strptime(it["snippet"]["publishedAt"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            last_toon = max(last_toon or ts, ts)
         m = re.search(r"GRE vocab quiz #(\d+)", t, re.IGNORECASE)
         if m:
             n = int(m.group(1))
@@ -75,12 +85,26 @@ def main():
                 ts = datetime.strptime(it["snippet"]["publishedAt"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
                 last_time = max(last_time or ts, ts)
 
-    if last_time and not forced:
-        hours = (datetime.now(timezone.utc) - last_time).total_seconds() / 3600
+    newest = max((x for x in (last_time, last_toon) if x), default=None)
+    if newest and not forced and not toon:
+        hours = (datetime.now(timezone.utc) - newest).total_seconds() / 3600
         print(f"last quiz Short uploaded {hours:.1f}h ago")
         if hours < MIN_GAP_HOURS and not dry:
             print("SKIP: too soon since last quiz Short")
             return
+
+    if not forced and not toon:
+        toon = cartoons.pick(toons_done, bool(last_toon and last_toon == newest))
+    if toon:
+        if toon["num"] in toons_done:
+            sys.exit(f"Cartoon #{toon['num']} is already on the channel; refusing to re-upload")
+        title, desc = cartoons.yt_meta(toon)
+        print(f"next: CARTOON #{toon['num']} {toon['word']} (privacy: {privacy})")
+        if dry:
+            print("DRY RUN: nothing uploaded"); print("title:", title); print(desc); return
+        vid = upload(tok, cartoons.path(toon), title, desc, toon["word"].lower(), "vocabulary cartoon", privacy)
+        print(f"UPLOADED CARTOON #{toon['num']} {toon['word']} ({privacy}): https://youtube.com/shorts/{vid}")
+        return
 
     if forced:
         item = next(q for q in queue if q["num"] == forced)
@@ -108,8 +132,15 @@ def main():
 
     out = os.path.join(HERE, f"short-{item['num']}.mp4")
     make_short.make(item["num"], out)
+    vid = upload(tok, out, title, desc, word.lower(), "vocabulary quiz", privacy)
+    print(f"UPLOADED #{item['num']} {item['word']} ({privacy}): https://youtube.com/shorts/{vid}")
+    if privacy == "public":
+        add_to_playlist(tok, vid)
+
+
+def upload(tok, out, title, desc, word, kind, privacy):
     meta = {"snippet": {"title": title, "description": desc, "categoryId": "27",
-                        "tags": ["GRE", "GRE vocabulary", "GRE prep", "vocabulary quiz", word.lower()]},
+                        "tags": ["GRE", "GRE vocabulary", "GRE prep", kind, word]},
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}}
     size = os.path.getsize(out)
     r = http("POST", "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
@@ -119,9 +150,7 @@ def main():
     loc = r.headers["Location"]
     with open(out, "rb") as f:
         v = http("PUT", loc, tok, data=f.read(), headers={"Content-Type": "video/mp4", "Content-Length": str(size)})
-    print(f"UPLOADED #{item['num']} {item['word']} ({privacy}): https://youtube.com/shorts/{v['id']}")
-    if privacy == "public":
-        add_to_playlist(tok, v["id"])
+    return v["id"]
 
 
 def add_to_playlist(tok, video_id):

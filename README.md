@@ -20,6 +20,10 @@ Daily quiz carousels for [@gre_vocab_cartoons](https://www.instagram.com/gre_voc
 - **Log:** each run appends its POSTED REEL / SKIP / QUEUE EMPTY / TEST OK line to `reels.log`.
 - **Test flag:** run the workflow by hand with `test_container=true` (or `post_reel.py --test-container`) to render, host and build the Instagram container up to FINISHED without publishing anything. `num` overrides the quiz number; `check=true` is a read-only check (lists recent Reels and the publishing limit, and runs `post_next.py --dry-run`).
 
+## Cartoon-first videos (pilot, 2026-12-26 on)
+
+`cartoons/` holds 12 finished 7.5 to 9 second videos (approved by Vince 2026-12-25; how they were made: project doc `claude/cartoon-first-shorts-2026-12-25.md`). From Dec 26, 2026 the daily Short and the daily Reel use one in **every other** slot, in the order of `cartoons/cartoons.json`; the slots between stay quizzes, and both jobs go back to quizzes by themselves when all 12 are out. `cartoons.py` holds the rules, titles, and captions. To stop early, set `STOP = True` there. Log lines say `UPLOADED CARTOON #N` and `POSTED CARTOON REEL #N` so the quiz numbering is untouched. To post one by hand, run a workflow with `num` = `c1455`.
+
 ## Weekly stats (read-only)
 
 `.github/workflows/weekly-stats.yml` runs `stats.py` every Sunday at 14:17 UTC (and on demand from the Actions tab). It never posts or edits anything. It reads Instagram followers plus each post's views, reach, likes, comments, saves, shares and (Reels) average watch time, and YouTube subscribers plus each upload's views, likes and comments, for everything published since 2026-10-15. Results go to `stats/YYYY-MM-DD.json`, `stats/posts.csv` (one row per post per run) and `stats/accounts.csv`. Posts are labeled with their quiz number and word from the posting logs. A Claude scheduled task reads `stats/` on Monday mornings and reports to Vince.

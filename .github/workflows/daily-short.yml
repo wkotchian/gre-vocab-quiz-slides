@@ -12,8 +12,11 @@ on:
         description: "public, private, or unlisted"
         default: "private"
       num:
-        description: "Quiz number to upload (blank = next in order)"
+        description: "Quiz number to upload, or c1455 for a cartoon video (blank = next in order)"
         default: ""
+      dry_run:
+        description: "true = show what would go up next, upload nothing"
+        default: "false"
 
 permissions:
   contents: write   # only to append to shorts.log
@@ -51,14 +54,16 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           PRIVACY: ${{ github.event.inputs.privacy || 'public' }}
           NUM: ${{ github.event.inputs.num }}
+          DRY: ${{ github.event.inputs.dry_run }}
         run: |
           set -o pipefail
           args="--privacy $PRIVACY"
           if [ -n "$NUM" ]; then args="$args --num $NUM"; fi
+          if [ "$DRY" = "true" ]; then args="$args --dry-run"; fi
           python3 upload_short.py $args | tee run.txt
 
       - name: Log the run
-        if: always() && steps.up.outcome == 'success'
+        if: always() && steps.up.outcome == 'success' && github.event.inputs.dry_run != 'true'
         run: |
           line="$(date -u +%Y-%m-%dT%H:%MZ) $(grep -E '^(UPLOADED|SKIP|QUEUE EMPTY)' run.txt | head -1)"
           echo "$line" >> shorts.log

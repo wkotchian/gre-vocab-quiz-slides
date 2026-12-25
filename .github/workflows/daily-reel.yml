@@ -13,7 +13,7 @@ on:
         description: "true = build the Instagram container but do NOT publish"
         default: "false"
       num:
-        description: "Quiz number to post (blank = next in reverse order)"
+        description: "Quiz number to post, or c1455 for a cartoon video (blank = next in order)"
         default: ""
       check:
         description: "true = read-only check only: list recent Reels + run the carousel script with --dry-run"
@@ -88,7 +88,7 @@ jobs:
       - name: Log the run
         if: always() && steps.reel.outcome == 'success'
         run: |
-          line="$(date -u +%Y-%m-%dT%H:%MZ) $(grep -E '^(POSTED REEL|SKIP|QUEUE EMPTY|TEST OK)' run.txt | head -1)"
+          line="$(date -u +%Y-%m-%dT%H:%MZ) $(grep -E '^(POSTED REEL|POSTED CARTOON REEL|SKIP|QUEUE EMPTY|TEST OK)' run.txt | head -1)"
           echo "$line" >> reels.log
           git config user.name "gre-quiz-bot"
           git config user.email "actions@users.noreply.github.com"

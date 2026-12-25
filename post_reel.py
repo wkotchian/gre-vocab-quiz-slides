@@ -18,7 +18,7 @@ Safety rules built in:
 Flags:
   --dry-run          no render, no hosting, no API writes
   --test-container   do everything up to a FINISHED container, then stop WITHOUT publishing
-  --num N            manual override of the quiz number
+  --num N            manual override of the quiz number (cN = cartoon-first video N, see cartoons.py)
   --verify           read-only: print the newest Reels, their type/caption/permalink, and the publishing limit
 
 Env REEL_HOSTING=raw (default) serves the file from raw.githubusercontent.com (branch reel-files);
@@ -32,6 +32,7 @@ REPO = "wkotchian/gre-vocab-quiz-slides"
 BRANCH = "reel-files"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import cartoons  # noqa: E402
 MIN_GAP_HOURS = 16
 THUMB_OFFSET_MS = 1500  # the quiz screen (countdown running) as the grid thumbnail
 
@@ -126,7 +127,9 @@ def main():
         sys.exit("IG_TOKEN is not set")
     dry = "--dry-run" in sys.argv
     test = "--test-container" in sys.argv
-    forced = int(arg("--num")) if arg("--num") else None
+    want = (arg("--num") or "").strip().lower()
+    toon = cartoons.BY_NUM[int(want[1:])] if want.startswith("c") else None
+    forced = int(want) if want and not toon else None
 
     queue = json.load(open(os.path.join(HERE, "queue.json")))
     by_num = {q["num"]: q for q in queue}
@@ -146,10 +149,16 @@ def main():
         return
 
     reel_nums, carousel_nums, last_reel_time = set(), set(), None
+    toons_done, last_toon = cartoons.logged("reels.log", "POSTED CARTOON REEL"), None
     for m in recent:
         cap = m.get("caption") or ""
         r = re.match(r"Reel quiz #(\d+):", cap)
         c = re.match(r"Pop quiz #(\d+):", cap)
+        cn = cartoons.num_from(cartoons.IG_CAPTION, cap)
+        if cn:
+            toons_done.add(cn)
+            t = datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+            last_toon = max(last_toon or t, t)
         if r:
             reel_nums.add(int(r.group(1)))
             t = datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
@@ -158,12 +167,29 @@ def main():
             carousel_nums.add(int(c.group(1)))
     reel_nums |= log_reel_nums()  # reels.log covers Reels older than the 50 most recent media
 
-    if last_reel_time:
-        hours = (datetime.now(timezone.utc) - last_reel_time).total_seconds() / 3600
+    newest = max((x for x in (last_reel_time, last_toon) if x), default=None)
+    if newest:
+        hours = (datetime.now(timezone.utc) - newest).total_seconds() / 3600
         print(f"last reel posted {hours:.1f}h ago")
         if hours < MIN_GAP_HOURS and not dry and not test:
             print("SKIP: too soon since last reel")
             return
+
+    if not forced and not toon:
+        toon = cartoons.pick(toons_done, bool(last_toon and last_toon == newest))
+    if toon:
+        num = toon["num"]
+        if num in toons_done:
+            sys.exit(f"Cartoon #{num} already has a Reel; refusing to repost")
+        caption = cartoons.ig_caption(toon)
+        print(f"next: CARTOON REEL #{num} {toon['word']}\n  video: {video_url(num)}")
+        if dry:
+            print("DRY RUN: nothing posted"); print(caption)
+            return
+        link = publish(token, uid, cartoons.path(toon), num, caption, 1400, test)
+        if link:
+            print(f"POSTED CARTOON REEL #{num} {toon['word']}: {link}")
+        return
 
     if forced:
         if forced not in by_num:
@@ -195,13 +221,21 @@ def main():
     import make_short  # needs Pillow + ffmpeg
     out = os.path.join(HERE, f"reel-{num:04d}.mp4")
     make_short.make(num, out)
+    link = publish(token, uid, out, num, caption, THUMB_OFFSET_MS, test)
+    if link:
+        print(f"POSTED REEL #{num} {item['word']}: {link}")
+
+
+def publish(token, uid, out, num, caption, thumb_ms, test):
+    """Host the file, build the container, publish it, and return the permalink (None in test mode)."""
+    url = video_url(num)
     size = os.path.getsize(out)
-    print(f"rendered {out} ({size} bytes)")
+    print(f"video file {out} ({size} bytes)")
     host_file(out, num)
     wait_for_url(url, size, 180 if os.environ.get("REEL_HOSTING", "raw") == "raw" else 300)
 
     container = call("POST", f"{uid}/media", token, media_type="REELS", video_url=url, caption=caption,
-                     share_to_feed="true", thumb_offset=THUMB_OFFSET_MS)["id"]
+                     share_to_feed="true", thumb_offset=thumb_ms)["id"]
     print("container:", container)
     for _ in range(60):  # 10 s x 60 = 10 minutes
         st = call("GET", container, token, fields="status_code,status")
@@ -216,7 +250,7 @@ def main():
 
     if test:
         print("TEST OK: container finished, NOT published")
-        return
+        return None
 
     limit = call("GET", f"{uid}/content_publishing_limit", token, fields="quota_usage,config")
     print("publishing limit before:", json.dumps(limit.get("data", limit)))
@@ -224,7 +258,7 @@ def main():
     link = call("GET", pub["id"], token, fields="permalink").get("permalink")
     limit = call("GET", f"{uid}/content_publishing_limit", token, fields="quota_usage,config")
     print("publishing limit after:", json.dumps(limit.get("data", limit)))
-    print(f"POSTED REEL #{num} {item['word']}: {link}")
+    return link
 
 
 if __name__ == "__main__":
